@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Data-Driven Job Search Dashboard</title>
+  <style>
+    :root {
+      --bg: #f7f8fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --accent: #2563eb;
+      --accent-soft: #dbeafe;
+      --good: #059669;
+      --warn: #b45309;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 20px 48px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #eff6ff, #ffffff 55%);
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+      margin-bottom: 22px;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: 2rem;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.6;
+      max-width: 760px;
+    }
+
+    .upload-panel {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 14px;
+      margin: 22px 0;
+    }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 14px;
+      margin: 22px 0;
+    }
+
+    .control, .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .control {
+      padding: 14px;
+    }
+
+    .control label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .control input, .control select, .control button, .control textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      background: #fff;
+    }
+
+    .control button {
+      cursor: pointer;
+      background: var(--accent);
+      color: white;
+      border: none;
+      font-weight: 600;
+    }
+
+    .hint {
+      font-size: 0.84rem;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-top: 10px;
+    }
+
+    .status {
+      margin-top: 10px;
+      font-size: 0.88rem;
+      color: var(--warn);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .stat-card {
+      padding: 18px;
+    }
+
+    .stat-label {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .stat-value {
+      font-size: 1.9rem;
+      font-weight: 700;
+    }
+
+    .stat-note {
+      margin-top: 6px;
+      color: var(--good);
+      font-size: 0.85rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.1fr 1.1fr 1.4fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    .card {
+      padding: 18px;
+    }
+
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 1.05rem;
+    }
+
+    .bars {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 110px 1fr 38px;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .bar-label, .bar-value {
+      font-size: 0.9rem;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 12px;
+      background: #eef2ff;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #60a5fa, #2563eb);
+      border-radius: 999px;
+    }
+
+    .jobs-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 720px;
+      overflow: auto;
+      padding-right: 4px;
+    }
+
+    .job-item {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px;
+      background: #fff;
+    }
+
+    .job-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 8px;
+    }
+
+    .job-title {
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .job-company {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .salary {
+      white-space: nowrap;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .chip {
+      background: var(--accent-soft);
+      color: #1d4ed8;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 0.82rem;
+    }
+
+    .meta {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .footer-note {
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    code {
+      background: #f3f4f6;
+      padding: 2px 6px;
+      border-radius: 8px;
+    }
+
+    @media (max-width: 980px) {
+      .upload-panel, .toolbar, .stats, .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="hero">
+      <h1>Data-Driven Job Search Dashboard</h1>
+      <p>
+        A portfolio-ready project that analyzes job listings, surfaces hiring trends, and presents insights through a clean web dashboard.
+        This version supports uploading a CSV file so you can replace the sample data with your own cleaned dataset.
+      </p>
+    </section>
+
+    <section class="upload-panel">
+      <div class="control">
+        <label for="csvFile">Upload job data CSV</label>
+        <input id="csvFile" type="file" accept=".csv" />
+        <div class="hint">
+          Expected columns: <code>title</code>, <code>company</code>, <code>location</code>, <code>role</code>, <code>salary</code>, <code>skills</code>.<br>
+          Put multiple skills in one cell using commas, such as <code>Python,SQL,Tableau</code>.
+        </div>
+        <div class="status" id="uploadStatus">Using built-in sample data right now.</div>
+      </div>
+
+      <div class="control">
+        <label for="csvExample">Quick CSV example</label>
+        <textarea id="csvExample" rows="7" readonly>title,company,location,role,salary,skills
+Data Analyst Intern,FinSight Capital,Seattle,Data,78000,"Python,SQL,Excel"
+Product Analyst,NovaTech,San Francisco,Product,112000,"SQL,A/B Testing,Tableau"
+UX Research Assistant,UrbanAI Lab,Seattle,UX,72000,"Figma,User Research,Data Analysis"</textarea>
+      </div>
+    </section>
+
+    <section class="toolbar">
+      <div class="control">
+        <label for="search">Search title, company, or skill</label>
+        <input id="search" type="text" placeholder="Try Python, Data Analyst, Tableau..." />
+      </div>
+      <div class="control">
+        <label for="locationFilter">Location</label>
+        <select id="locationFilter">
+          <option value="All">All</option>
+        </select>
+      </div>
+      <div class="control">
+        <label for="roleFilter">Role Type</label>
+        <select id="roleFilter">
+          <option value="All">All</option>
+        </select>
+      </div>
+      <div class="control">
+        <label for="salaryFilter">Minimum Salary</label>
+        <select id="salaryFilter">
+          <option value="0">No minimum</option>
+          <option value="70000">$70k</option>
+          <option value="90000">$90k</option>
+          <option value="110000">$110k</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="stats" id="stats"></section>
+
+    <section class="grid">
+      <div class="card">
+        <h2>Top Skills</h2>
+        <div class="bars" id="skillsChart"></div>
+      </div>
+
+      <div class="card">
+        <h2>Top Locations</h2>
+        <div class="bars" id="locationsChart"></div>
+      </div>
+
+      <div class="card">
+        <h2>Filtered Listings</h2>
+        <div class="jobs-list" id="jobsList"></div>
+      </div>
+    </section>
+
+    <p class="footer-note">
+      Resume-ready framing: built a web dashboard using HTML/CSS and JavaScript, supported CSV-based job data ingestion, and presented salary, skill, and location trends through searchable filters and summary analytics.
+    </p>
+  </div>
+
+  <script>
+    const sampleJobs = [
+      { title: 'Data Analyst Intern', company: 'FinSight Capital', location: 'Seattle', role: 'Data', salary: 78000, skills: ['Python', 'SQL', 'Excel'] },
+      { title: 'Product Analyst', company: 'NovaTech', location: 'San Francisco', role: 'Product', salary: 112000, skills: ['SQL', 'A/B Testing', 'Tableau'] },
+      { title: 'UX Research Assistant', company: 'UrbanAI Lab', location: 'Seattle', role: 'UX', salary: 72000, skills: ['Figma', 'User Research', 'Data Analysis'] },
+      { title: 'Junior Data Scientist', company: 'MapLine', location: 'New York', role: 'Data', salary: 124000, skills: ['Python', 'Pandas', 'Machine Learning'] },
+      { title: 'Business Intelligence Analyst', company: 'RetailFlow', location: 'Chicago', role: 'Data', salary: 97000, skills: ['SQL', 'Power BI', 'Excel'] },
+      { title: 'Product Operations Analyst', company: 'SkillBridge', location: 'Austin', role: 'Product', salary: 92000, skills: ['Python', 'Dashboarding', 'Communication'] },
+      { title: 'UX Designer Intern', company: 'BrightPath', location: 'Los Angeles', role: 'UX', salary: 69000, skills: ['Figma', 'Wireframing', 'Prototyping'] },
+      { title: 'Data Visualization Analyst', company: 'CivicScope', location: 'Seattle', role: 'Data', salary: 101000, skills: ['Python', 'Matplotlib', 'Storytelling'] },
+      { title: 'Product Data Analyst', company: 'HireLoop', location: 'Boston', role: 'Product', salary: 108000, skills: ['Python', 'SQL', 'Tableau'] },
+      { title: 'Research Data Assistant', company: 'HealthGrid', location: 'San Diego', role: 'Data', salary: 76000, skills: ['R', 'Cleaning', 'Visualization'] },
+      { title: 'Front-End Data Intern', company: 'InsightBoard', location: 'Seattle', role: 'Data', salary: 85000, skills: ['HTML', 'CSS', 'JavaScript'] },
+      { title: 'UX Analytics Intern', company: 'FlowCart', location: 'Chicago', role: 'UX', salary: 73000, skills: ['Figma', 'Analytics', 'Research'] }
+    ];
+
+    let jobs = [...sampleJobs];
+
+    const csvFileEl = document.getElementById('csvFile');
+    const uploadStatusEl = document.getElementById('uploadStatus');
+    const searchEl = document.getElementById('search');
+    const locationFilterEl = document.getElementById('locationFilter');
+    const roleFilterEl = document.getElementById('roleFilter');
+    const salaryFilterEl = document.getElementById('salaryFilter');
+    const statsEl = document.getElementById('stats');
+    const skillsChartEl = document.getElementById('skillsChart');
+    const locationsChartEl = document.getElementById('locationsChart');
+    const jobsListEl = document.getElementById('jobsList');
+
+    function parseCSVLine(line) {
+      const result = [];
+      let current = '';
+      let inQuotes = false;
+
+      for (let i = 0; i < line.length; i++) {
+        const char = line[i];
+
+        if (char === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            current += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (char === ',' && !inQuotes) {
+          result.push(current.trim());
+          current = '';
+        } else {
+          current += char;
+        }
+      }
+
+      result.push(current.trim());
+      return result;
+    }
+
+    function csvToJobs(text) {
+      const lines = text.trim().split(/\r?\n/).filter(Boolean);
+      if (lines.length < 2) {
+        throw new Error('CSV must include a header row and at least one data row.');
+      }
+
+      const headers = parseCSVLine(lines[0]).map(h => h.toLowerCase());
+      const required = ['title', 'company', 'location', 'role', 'salary', 'skills'];
+
+      for (const field of required) {
+        if (!headers.includes(field)) {
+          throw new Error(`Missing required column: ${field}`);
+        }
+      }
+
+      const rows = [];
+
+      for (let i = 1; i < lines.length; i++) {
+        const values = parseCSVLine(lines[i]);
+        const row = {};
+        headers.forEach((header, index) => {
+          row[header] = values[index] || '';
+        });
+
+        const salaryNumber = Number(String(row.salary).replace(/[^\d.]/g, ''));
+        rows.push({
+          title: row.title,
+          company: row.company,
+          location: row.location,
+          role: row.role,
+          salary: Number.isFinite(salaryNumber) ? salaryNumber : 0,
+          skills: String(row.skills)
+            .split(',')
+            .map(skill => skill.trim())
+            .filter(Boolean)
+        });
+      }
+
+      return rows;
+    }
+
+    function resetSelect(selectEl) {
+      selectEl.innerHTML = '<option value="All">All</option>';
+    }
+
+    function uniqueValues(key) {
+      return [...new Set(jobs.map(job => job[key]).filter(Boolean))].sort();
+    }
+
+    function populateSelect(selectEl, values) {
+      values.forEach(value => {
+        const option = document.createElement('option');
+        option.value = value;
+        option.textContent = value;
+        selectEl.appendChild(option);
+      });
+    }
+
+    function rebuildFilters() {
+      const currentLocation = locationFilterEl.value;
+      const currentRole = roleFilterEl.value;
+
+      resetSelect(locationFilterEl);
+      resetSelect(roleFilterEl);
+      populateSelect(locationFilterEl, uniqueValues('location'));
+      populateSelect(roleFilterEl, uniqueValues('role'));
+
+      if ([...locationFilterEl.options].some(option => option.value === currentLocation)) {
+        locationFilterEl.value = currentLocation;
+      }
+      if ([...roleFilterEl.options].some(option => option.value === currentRole)) {
+        roleFilterEl.value = currentRole;
+      }
+    }
+
+    function averageSalary(data) {
+      if (!data.length) return 0;
+      return Math.round(data.reduce((sum, item) => sum + item.salary, 0) / data.length);
+    }
+
+    function mostCommonSkill(data) {
+      const counts = {};
+      data.forEach(job => job.skills.forEach(skill => counts[skill] = (counts[skill] || 0) + 1));
+      const winner = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
+      return winner ? winner[0] : 'N/A';
+    }
+
+    function countBy(items, getter) {
+      const counts = {};
+      items.forEach(item => {
+        const key = getter(item);
+        counts[key] = (counts[key] || 0) + 1;
+      });
+      return counts;
+    }
+
+    function topEntries(counts, limit = 5) {
+      return Object.entries(counts)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, limit);
+    }
+
+    function renderBars(container, entries) {
+      container.innerHTML = '';
+      if (!entries.length) {
+        container.innerHTML = '<div class="meta">No data available.</div>';
+        return;
+      }
+      const max = entries[0][1];
+      entries.forEach(([label, value]) => {
+        const row = document.createElement('div');
+        row.className = 'bar-row';
+        row.innerHTML = `
+          <div class="bar-label">${label}</div>
+          <div class="bar-track"><div class="bar-fill" style="width: ${(value / max) * 100}%"></div></div>
+          <div class="bar-value">${value}</div>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function renderStats(data) {
+      const roles = new Set(data.map(item => item.role)).size;
+      const html = [
+        { label: 'Listings', value: data.length, note: 'Filtered results shown below' },
+        { label: 'Avg Salary', value: '$' + averageSalary(data).toLocaleString(), note: 'Based on visible listings' },
+        { label: 'Role Types', value: roles, note: 'Data, Product, UX mix' },
+        { label: 'Top Skill', value: mostCommonSkill(data), note: 'Most frequent skill in results' }
+      ].map(card => `
+        <div class="card stat-card">
+          <div class="stat-label">${card.label}</div>
+          <div class="stat-value">${card.value}</div>
+          <div class="stat-note">${card.note}</div>
+        </div>
+      `).join('');
+      statsEl.innerHTML = html;
+    }
+
+    function renderJobs(data) {
+      jobsListEl.innerHTML = '';
+      if (!data.length) {
+        jobsListEl.innerHTML = '<div class="job-item"><div class="job-title">No matches found</div><div class="meta">Try clearing a filter or searching a broader keyword.</div></div>';
+        return;
+      }
+
+      data.forEach(job => {
+        const item = document.createElement('div');
+        item.className = 'job-item';
+        item.innerHTML = `
+          <div class="job-top">
+            <div>
+              <div class="job-title">${job.title}</div>
+              <div class="job-company">${job.company}</div>
+            </div>
+            <div class="salary">$${job.salary.toLocaleString()}</div>
+          </div>
+          <div class="meta">${job.location} · ${job.role}</div>
+          <div class="chips">${job.skills.map(skill => `<span class="chip">${skill}</span>`).join('')}</div>
+        `;
+        jobsListEl.appendChild(item);
+      });
+    }
+
+    function getFilteredJobs() {
+      const term = searchEl.value.trim().toLowerCase();
+      const location = locationFilterEl.value;
+      const role = roleFilterEl.value;
+      const minSalary = Number(salaryFilterEl.value);
+
+      return jobs.filter(job => {
+        const matchesSearch = !term || [job.title, job.company, job.location, job.role, ...job.skills]
+          .join(' ')
+          .toLowerCase()
+          .includes(term);
+        const matchesLocation = location === 'All' || job.location === location;
+        const matchesRole = role === 'All' || job.role === role;
+        const matchesSalary = job.salary >= minSalary;
+        return matchesSearch && matchesLocation && matchesRole && matchesSalary;
+      });
+    }
+
+    function render() {
+      const filtered = getFilteredJobs();
+      renderStats(filtered);
+      renderJobs(filtered);
+      renderBars(skillsChartEl, topEntries(countBy(filtered.flatMap(job => job.skills).map(skill => ({ skill })), item => item.skill)));
+      renderBars(locationsChartEl, topEntries(countBy(filtered, item => item.location)));
+    }
+
+    csvFileEl.addEventListener('change', event => {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          jobs = csvToJobs(e.target.result);
+          rebuildFilters();
+          uploadStatusEl.textContent = `Loaded ${jobs.length} rows from ${file.name}.`;
+          uploadStatusEl.style.color = '#059669';
+          render();
+        } catch (error) {
+          uploadStatusEl.textContent = error.message;
+          uploadStatusEl.style.color = '#b91c1c';
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    [searchEl, locationFilterEl, roleFilterEl, salaryFilterEl].forEach(el => el.addEventListener('input', render));
+    [locationFilterEl, roleFilterEl, salaryFilterEl].forEach(el => el.addEventListener('change', render));
+
+    rebuildFilters();
+    render();
+  </script>
+</body>
+</html>
